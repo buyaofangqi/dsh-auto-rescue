@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <rect x="0" y="0" width="640" height="360" rx="20" fill="#101828"/>
+  <rect x="28" y="28" width="584" height="304" rx="16" fill="#182230" stroke="#2b3a4f" stroke-width="2"/>
+
+  <!-- Left: interrupted model stream -->
+  <rect x="52" y="92" width="128" height="176" rx="14" fill="#232f40" stroke="#3b4b61" stroke-width="2"/>
+  <rect x="70" y="114" width="78" height="9" rx="4.5" fill="#4c86e8"/>
+  <rect x="70" y="133" width="92" height="8" rx="4" fill="#3d5069"/>
+  <rect x="70" y="150" width="64" height="8" rx="4" fill="#3d5069"/>
+  <rect x="70" y="167" width="86" height="8" rx="4" fill="#3d5069"/>
+  <path d="M94 188L100 202H88Z" fill="#e26d5a"/>
+  <circle cx="94" cy="198" r="2" fill="#232f40"/>
+  <circle cx="94" cy="196.5" r="1.2" fill="#232f40"/>
+  <path d="M112 196H160" stroke="#e26d5a" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7"/>
+
+  <!-- Arrow 1 -->
+  <path d="M188 180H216M207 170L217 180L207 190" stroke="#7b93b4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Middle: three-tier recovery pipeline -->
+  <!-- Tier 1: official retry priority -->
+  <rect x="224" y="56" width="212" height="70" rx="12" fill="#232f40" stroke="#4c86e8" stroke-width="2.5"/>
+  <path d="M256 76A13 13 0 1 0 272 98" stroke="#4c86e8" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M270 74L272 84L263 82" stroke="#4c86e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="292" y="79" width="120" height="9" rx="4.5" fill="#5d7394"/>
+  <rect x="292" y="96" width="86" height="8" rx="4" fill="#3d5069"/>
+
+  <!-- Connector down -->
+  <path d="M330 126V144M321 136L330 145L339 136" stroke="#4c86e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Tier 2: in-turn gap-fill retry (highlighted) -->
+  <rect x="224" y="146" width="212" height="70" rx="12" fill="#1e3a34" stroke="#37b487" stroke-width="3"/>
+  <circle cx="262" cy="181" r="15" stroke="#37b487" stroke-width="3"/>
+  <path d="M262 172V181L268 185" stroke="#8de0bf" stroke-width="3" stroke-linecap="round"/>
+  <rect x="292" y="169" width="122" height="9" rx="4.5" fill="#8de0bf"/>
+  <rect x="292" y="186" width="94" height="8" rx="4" fill="#4f8b76"/>
+
+  <!-- Connector down -->
+  <path d="M330 216V234M321 226L330 235L339 226" stroke="#7b93b4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Tier 3: guarded post-turn continuation -->
+  <rect x="224" y="236" width="212" height="68" rx="12" fill="#232f40" stroke="#d99b43" stroke-width="2.5"/>
+  <path d="M252 252H270L276 258V286H252Z" stroke="#d99b43" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M270 252V258H276" stroke="#d99b43" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M260 264L267 269L260 274Z" fill="#d99b43"/>
+  <rect x="292" y="259" width="118" height="9" rx="4.5" fill="#5d7394"/>
+  <rect x="292" y="276" width="80" height="8" rx="4" fill="#3d5069"/>
+
+  <!-- Arrow to result -->
+  <path d="M444 180H470M461 170L471 180L461 190" stroke="#37b487" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right: recovered continuous task card -->
+  <rect x="478" y="92" width="112" height="176" rx="14" fill="#1e3a34" stroke="#37b487" stroke-width="2.5"/>
+  <circle cx="534" cy="136" r="20" fill="#37b487"/>
+  <path d="M524 136L531 143L545 128" stroke="#101828" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="496" y="172" width="76" height="9" rx="4.5" fill="#8de0bf"/>
+  <rect x="496" y="190" width="68" height="8" rx="4" fill="#4f8b76"/>
+  <rect x="496" y="206" width="74" height="8" rx="4" fill="#8de0bf"/>
+  <rect x="496" y="222" width="56" height="8" rx="4" fill="#8de0bf"/>
+  <rect x="496" y="238" width="70" height="8" rx="4" fill="#4f8b76"/>
+</svg>

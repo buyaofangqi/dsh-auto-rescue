@@ -2,100 +2,183 @@
 
 [简体中文](README.zh.md) | English
 
-A DeepSeek Harness (DSH) resilience plugin that keeps model tasks running smoothly across transient upstream failures — **without modifying any official or third-party plugin source code** and **without duplicating the built-in retry plugin**.
+[![CI](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-It recovers steps that fail because of:
-- **Cloudflare WAF HTML blocks** (`Attention Required! | Cloudflare` / `Sorry, you have been blocked`) mislabeled by the client as `AUTH` "API key invalid" (when the real API key is still valid);
-- **HTTP 521 / 504 / 5xx with large `Retry-After` hints** (e.g. `providerRetryAfterMs: 120000`) that official `dsh-llm-retry` skips completely because `Retry-After > maxDelayMs`;
-- **Official retry budget exhaustion** on connect timeouts / 5xx after official `llm-retry` gives up;
-- **Mid-stream socket cuts** (`terminated`, `ECONNRESET`, `EPIPE`, `UND_ERR_SOCKET`, etc.) mapped to non-retryable codes like `UNKNOWN`;
-- **Adapter registration races** (`NO_ADAPTER` — "no adapter registered for provider ...") during plugin reload / provider hot-swap;
-- **`max-tokens` output truncation** (model stopped mid-sentence because it hit the token cap).
+A resilience bundle for **DeepSeek Harness (DSH)** that keeps model tasks moving after transient upstream failures — without modifying any official or third-party files, and **without duplicating `@deepseek-ai/dsh-llm-retry`**.
 
-## Design principles
+It acts strictly in the gaps official `llm-retry` leaves behind:
 
-1. **Official-first composition (no double retries)**: Registered on the official `agent/request-finish` waterfall alongside `@deepseek-ai/dsh-llm-retry`. Our handler **always calls `await next()` first**. If official `llm-retry` returns `{ kind: "retry" }`, we pass it straight through untouched (`officialHandled` stat). We only step in when official declines (`continue`).
-2. **In-turn recovery before conversation continuation**: Preferred recovery returns `{ kind: "retry" }` inside the open turn (same mechanism as official `llm-retry`) with cancellable exponential backoff + jitter or capped `Retry-After` waiting. **No messages are inserted into the chat.**
-3. **Post-turn fallback via official continuation**: If the turn still ends in failure, we listen on the official `session/event` bus for `turn/end` and call the official `agent.followup(...)` API. By default it sends **`content: []`** — the exact same empty-content generation-continuation message used by Harness's own "continue generation" button (`session-controller`), so no literal "继续"/"continue" bubble pollutes your history.
-4. **Hard safety rails**:
-   - Never auto-continues user-initiated stops (`aborted`) or forks (`forked`).
-   - Never retries or auto-continues permanent failures: real `401 invalid_api_key`, quota/balance exhaustion (`ACCOUNT_QUOTA` / `Insufficient Balance`), or `UNKNOWN_MODEL`.
-   - Cancels pending followups immediately if a new user message arrives, a new turn starts, the user aborts, or `agent.status !== "idle"`.
-   - Rate-limited per session (`maxFollowupsPerWindow` per 15 minutes) and per step (`maxInTurnRetries`) to prevent loops.
+1. **Official first:** always calls `await next()` on the official `agent/request-finish` waterfall. If official retry (or any downstream plugin) returns `{ kind: "retry" }`, it is passed through untouched.
+2. **In-turn gap-fill:** when official declines (`undefined`) — because the code is not in `retryableCodes`, `Retry-After` exceeds official `maxDelayMs`, or the official retry budget is exhausted — retries the failed step **inside the open turn** with cancellable backoff. **No messages are inserted into the chat.**
+3. **Guarded post-turn continuation:** only if the turn still ends in failure does it schedule a post-turn continuation via `agent.followup(...)`, using official `agent.runMaintenance(...)` atomic admission and inbox checks.
 
-## How it relates to official packages
+![Model auto continue recovery pipeline](docs/preview.svg)
 
-| Mechanism | What official does | What this plugin adds |
-| --- | --- | --- |
-| `@deepseek-ai/dsh-llm-retry` | Retries configured `retryableCodes` up to `maxRetries` (default 5); gives up immediately when `providerRetryAfterMs > maxDelayMs` | Runs strictly **after** official declines. Honors `Retry-After` up to `retryAfterCapMs` (default 150s) and classifies error bodies (e.g. CF HTML vs real 401). |
-| `@deepseek-ai/dsh-session-auto-resume` | Resumes sessions interrupted by **Host process restart/crash** | Handles **live model API/gateway/stream interruptions** inside a running session. Different concern, no overlap. |
+---
 
 ## Installation
 
-This package follows standard DSH bundle conventions (`dsh.bundle.patch`, `dsh.client` with slot/UI injects, `Config` schema export, `./client` export, `icon.svg`).
+> **Supply-chain warning — read before installing by package name**
+> The unscoped npm package `dsh-auto-continue` on `registry.npmjs.org` is **already owned by an unrelated third party**. Do **not** run `dsh plugin add dsh-auto-continue` from npm unless its repository matches this project (it does not). Install from this repository's **GitHub Releases** instead.
 
-Using the official DSH CLI (registers `dsh.profile.bundles` automatically):
+### Option A — Plugins UI (Desktop / Web GUI)
+
+1. Open **Settings → Plugins → Add plugin**.
+2. Paste a pinned spec:
+   - Git tag: `github:buyaofangqi/dsh-auto-continue#v2.0.0`
+   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.0/dsh-auto-continue-2.0.0.tgz`
+3. Confirm and enable the bundle.
+
+### Option B — Official CLI
 
 ```bash
-# From a local checkout or unpacked release
-dsh plugin --profile desktop add /path/to/dsh-auto-continue
+# Desktop profile (use web for a web profile)
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.0.0
 
-# From a packed tarball (npm pack)
-dsh plugin --profile desktop add ./dsh-auto-continue-1.1.0.tgz
-
-# From npm (once published)
-dsh plugin --profile desktop add dsh-auto-continue
+# Or from a release tarball URL
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.0/dsh-auto-continue-2.0.0.tgz
 ```
 
-### Activating after install
+`dsh.bundle.patch` in `package.json` registers the row automatically into `dsh.profile.bundles`.
 
-DSH resolves bundles and client module manifests at boot. After installing into a running app:
+### Activate after installing into a running app
 
-1. Open **Settings → Plugins (设置 → 插件)**, find `dsh-auto-continue`, and toggle it **off then on**. Official `setBundleEnabled` runs `publishAndReload`, hot-mounting both the host row and client modules. Close and reopen the Settings window.
-2. Or simply **restart DeepSeek Harness** once at a convenient time.
+DSH composes bundle patches and client module manifests during profile recomposition. After installing:
+
+- Open **Settings → Plugins**, toggle `dsh-auto-continue` **off and on** (`publishAndReload`), then reopen Settings; **or**
+- Restart DeepSeek Harness once for the cleanest load of both host and client halves.
+
+To uninstall: `dsh plugin --profile desktop remove dsh-auto-continue` or remove it on the Plugins page.
+
+---
+
+## What failures it handles (and what it never touches)
+
+Verified against real session logs on DSH `0.4.0-rc.2`:
+
+| Real-world symptom | Example code / message | Official `llm-retry` default | This plugin (default settings) |
+| --- | --- | --- | --- |
+| **TCP connect timeout** | `TIMEOUT`, `Connect Timeout Error (..., timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)` | Retries 5 times with ~0.5–10s backoff, then gives up | Lets official finish first, then **in-turn gap-fill** up to `maxInTurnRetries` (default 8) with longer 5s→60s backoff |
+| **5xx / origin down with long cooldown** | `SERVER`, HTTP `521` / `504` / `502` with `providerRetryAfterMs: 120000` | `Retry-After` above official `maxDelayMs` (default 10s) is **skipped immediately, 0 retries** | Honors `Retry-After` up to `retryAfterCapMs` (default 150s, never waiting less) and retries **in-turn** |
+| **Gateway HTML 500 (Worker crash)** | `SERVER`, `500 ... Worker threw exception` HTML | Retries as `SERVER` up to 5 times | Official first; backs up in-turn after exhaustion |
+| **Socket cuts & stream drops** | `UNKNOWN` / `STREAM_CLOSED` with `terminated`, `ECONNRESET`, `other side closed`, `Stream ended without finish_reason`, `ENOTFOUND` | `UNKNOWN` is not retried | Retries in-turn under `retryNonOfficial` |
+| **Official-covered transport errors** | `TRANSPORT` `ECONNRESET` / `ETIMEDOUT`, `TIMEOUT` | Retried by official up to budget | Backed up only by `retryAfterOfficialExhausted` after official stops (groups never cross-contaminate) |
+| **Cloudflare WAF HTML block** | `AUTH` / `403` HTML `Attention Required!` / `Sorry, you have been blocked` (UI displays all `AUTH` as "API key invalid") | `AUTH` not retried | Recognized by HTML markers as `cf-block`, retried in-turn under `retryNonOfficial` (never treats it as a dead key) |
+| **Adapter reload race** | `NO_ADAPTER` `no adapter registered for provider ...` | Not retried by default | Short backoff (≤12s) in-turn under `retryNonOfficial` |
+| **Output truncation** | `turn/end` `max-tokens` | Not an error; manual button has no continuation here | Auto-continues when `autoContinueMaxTokens` is on (independent of `autoFollowup`) |
+| **Real permanent / user-intent endings** | True `401 invalid_api_key`, `402` / `ACCOUNT_QUOTA` / insufficient balance, non-CF `403`, `UNKNOWN_MODEL`, **context length exceeded**, deterministic `4xx`, explicit `ABORTED`, user/hook abort, `turn/end` `blocked` or `interrupted` or `forked` | Not retried | **Never retried or auto-followed up** (not even with advanced switches enabled) |
+
+### Unclassified errors (opt-in only)
+
+- `retryUnknownErrors` (default `false`): also tries in-turn retries for errors in the `unknown` group.
+- `followupOnOtherErrors` (default `false`): also tries post-turn continuation for `unknown` group turn failures.
+- Neither switch can ever override the `never` group (401/403/402/4xx, context overflow, unknown model, cancellation, blocks).
+
+---
+
+## Why you sometimes see `timeout: 10000ms` and `~1000ms` together
+
+If your UI shows repeated "Request timed out" cards, there are two different numbers in play — they are easy to confuse:
+
+1. **`timeout: 10000ms` (10 seconds) is a TCP connect timeout, not a model timeout.**
+   - It comes from Node's HTTP client (undici) default connect timeout when `fetch` tries to open a TCP socket to the provider's IP (for example Cloudflare edge IPs).
+   - Your provider `requestTimeoutMs` (e.g. 1,800,000 ms = 30 min) and stream idle timeout (e.g. 300,000 ms = 5 min) never get a chance to apply, because **the TCP connection was never established**.
+2. **A ~`1000ms` number on a retry card is usually the backoff delay before the next attempt, not a 1-second timeout.**
+   - Official `retryPolicy` defaults start at `initialDelayMs: 500` with exponential growth (`0.5s → 1s → 2s → 4s → 8s`) and ±10% jitter, so the 2nd retry often waits `~963–1080ms`.
+
+And if you experience **repeated failed turns in a row**, check how many failed turns were started by:
+- queued **subagent failure settlement notifications** (`subagent-settled` messages automatically wake a new turn when a child agent fails), plus
+- blind follow-up timers from a recovery plugin opening new turns before the network recovers.
+
+`v2.0.0` directly addresses the amplification loop: in-turn retries keep recovery **inside the failing turn**, followups respect server cooldowns, consecutive followups back off progressively, and any external inbox insertion cancels a pending timer.
+
+### Honest limits — what this plugin cannot fix
+
+- **Persistent network routing or packet loss between you and the provider.** Retrying bridges multi-second to few-minute outages, not a permanently unreachable route. If TCP connects consistently time out, a closer/better network route or a working proxy/relay for your network is the real fix (note: Node `fetch` connects directly unless configured to use a proxy).
+- **An offline provider origin (`521 origin_down`) or broken gateway Worker.** It waits and retries politely without hammering, but only the provider can restore service.
+- **A genuinely revoked API key (real `401`).** Update your key in provider settings — this plugin deliberately never masks real 401s.
+
+---
+
+## How continuation messages work
+
+- **Failed turns with empty `messageText` (default):** sends `content: []` with `source: { kind: 'retry', rpcId }` — the exact format used by the official "continue generation" action. It renders as a compact continuation marker, not a blank user bubble.
+- **Custom `messageText`:** sends `[{ type: 'text', text }]` with `source: { kind: 'user', rpcId }`.
+- **`max-tokens` with empty `messageText`:** uses a short non-empty prompt (`"Continue from where you left off."`), because provider serializers omit empty user content blocks that follow an assistant message.
+- **Atomic admission:** before sending, the timer re-checks live switches, session activity epoch, rate limits, and claims the idle agent via `agent.runMaintenance(...)`, verifying `agent.inbox` has no pending `nextTurn` items or queued user messages in `nextStep`.
+
+---
 
 ## Settings UI
 
-Two official entry points, both backed by the same live config persisted via official `configEditor` into profile `cordis.patch.yml`:
+Two official surfaces, backed by the same live config persisted via `configEditor` into your profile patch (`cordis.patch.yml`), and **all fields are volatile** (edits apply without restarting the plugin):
 
-- **Settings → 模型自动继续** (`settings.section` slot): toggles, retry budgets, max-tokens continuation, custom message text, plus live runtime statistics and the latest recovery event log.
-- **Settings → Plugins → `dsh-auto-continue` → Config** (`Config` schema form + `plugins.bundle.config` slot).
+1. **Settings → Auto continue (`模型自动继续`)** — main panel with toggles, retry budgets, collapsible backoff/advanced settings, custom continuation text, live recovery statistics, and localized recent recovery events (UI available in English and Chinese).
+2. **Settings → Plugins → `dsh-auto-continue`** — bundle page configuration view (`plugins.bundle.config`).
 
 ### Configuration reference
 
-| Field | Default | Description |
-| --- | --- | --- |
-| `enabled` | `true` | Master switch; turning off cancels all pending auto-continuations |
-| `inTurnRetry` | `true` | Enable in-turn step retries (no chat messages inserted) |
-| `maxInTurnRetries` | `8` | Max in-turn retries per failed step (0–40) |
-| `retryNonOfficial` | `true` | Handle codes official ignores: CF 403 HTML, `terminated`/socket cuts, `NO_ADAPTER` |
-| `retryAfterOfficialExhausted` | `true` | Step in on official-skipped or exhausted `SERVER`/`TIMEOUT`/`RATE_LIMIT` etc. (including `Retry-After` skips) |
-| `retryUnknownErrors` | `false` | Also retry uncategorized errors in-turn (off by default) |
-| `autoFollowup` | `true` | Post-turn fallback continuation for recoverable failures |
-| `autoContinueMaxTokens` | `true` | Auto-continue when a turn ends with `max-tokens` |
-| `followupOnOtherErrors` | `false` | Post-turn continuation for uncategorized errors (off by default) |
-| `maxFollowupsPerWindow` | `4` | Max auto-followups per session per 15-minute window (1–30) |
-| `initialDelayMs` / `maxDelayMs` | `5000` / `60000` | Exponential backoff bounds (ms) with jitter |
-| `jitterRatio` | `0.4` | Backoff jitter ratio |
-| `retryAfterCapMs` | `150000` | Cap on honored `Retry-After` (`providerRetryAfterMs`) waits (ms) |
-| `followupMinDelayMs` / `followupMaxDelayMs` | `5000` / `12000` | Random delay range before post-turn continuation (ms) |
-| `messageText` | `""` | Empty = official `content: []` continuation format (cleanest); or any prompt text such as `"继续"` |
+All 18 fields are editable in `Config` and via the custom panel:
 
-## Development & tests
+| Field | Default | Range / type | Description |
+| --- | --- | --- | --- |
+| `enabled` | `true` | boolean | Master switch. Turning it off cancels pending followups immediately and prevents in-turn retries even mid-backoff. |
+| `inTurnRetry` | `true` | boolean | Enable in-turn gap-fill retries after official declines. |
+| `maxInTurnRetries` | `8` | int `0–40` | Max in-turn gap-fill retries per `(session, turn, step)`. `0` disables. |
+| `retryNonOfficial` | `true` | boolean | Handle `cf-block`, `transport-cut` (`UNKNOWN`/`STREAM_CLOSED`), `no-adapter`. |
+| `retryAfterOfficialExhausted` | `true` | boolean | Handle `officialFallback` (`timeout`, `server`, `transport`, `rate-limit`, `official-retryable`) after official declines. |
+| `autoFollowup` | `true` | boolean | Post-turn continuation after recoverable `turn/end` `error`. Independent of `autoContinueMaxTokens`. |
+| `autoContinueMaxTokens` | `true` | boolean | Post-turn continuation after `turn/end` `max-tokens`. Independent of `autoFollowup`. |
+| `includeSubagents` | `false` | boolean | Also guard subagent and side sessions (`header.origin` `subagent`/`side` or `delegationDepth > 0`). Off by default. |
+| `retryUnknownErrors` | `false` | boolean | Advanced: in-turn retry for `unknown` group errors (never group stays excluded). |
+| `followupOnOtherErrors` | `false` | boolean | Advanced: post-turn continuation for `unknown` group turn errors (never group stays excluded). |
+| `maxFollowupsPerWindow` | `4` | int `0–30` | Max automatic continuations per session in a rolling 15-minute window. |
+| `initialDelayMs` | `5000` | int `500–60000` | Initial exponential backoff for in-turn retries (ms). |
+| `maxDelayMs` | `60000` | int `1000–300000` | Per-retry backoff cap and post-turn escalation cap (ms). Raised to `initialDelayMs` if lower. |
+| `jitterRatio` | `0.4` | number `0–1` | Symmetric jitter ratio for exponential backoff. |
+| `retryAfterCapMs` | `150000` | int `5000–600000` | Upper cap on honored server `Retry-After` waits (ms). Default 150s covers `Retry-After: 120`. |
+| `followupMinDelayMs` | `5000` | int `1000–60000` | Minimum base random delay for post-turn continuations (ms). |
+| `followupMaxDelayMs` | `12000` | int `1500–120000` | Maximum base random delay for post-turn continuations (ms). |
+| `messageText` | `""` | string (≤200 chars) | Continuation text; empty uses official empty retry for failures and a short prompt for max-tokens. |
 
-Requires Node.js >= 22. No test dependencies.
+---
+
+## Privacy and security
+
+- **Zero filesystem writes**, no install scripts, no `child_process`, no `eval`, no remote code loading.
+- No telemetry or analytics endpoints. It sends model requests **only through your existing provider configuration** by triggering official DSH retry/followup APIs.
+- Settings and status are served on `/api/dsh-auto-continue/status` through the host's authenticated `connection.fetch` route (bare unauthenticated requests are rejected by the host), protected by host origin checks, input validation and a 16 KiB body limit.
+- In-memory counters and event history are process-local and bounded (last 50 events).
+
+---
+
+## Compatibility
+
+- Tested on **DeepSeek Harness `0.4.0-rc.2`** (Desktop profile).
+- `engines.dsh`: `>=0.3.0` (DSH evaluates this with `includePrerelease: true`).
+- Node.js: `^22.19.0 || >=24.0.0`.
+
+## Development
+
+Requires Node.js ≥ 22.19.
 
 ```bash
-npm test          # runs tests/recovery.test.mjs (virtual clock, mocked agents)
-npm pack          # produces a distributable .tgz for dsh plugin add
+npm ci
+npm test            # node:test suites: recovery state machine, host/HTTP/configEditor, marketplace & scanner compliance
+npm run check       # node --check on all lib files + tests
+npm pack            # produces dsh-auto-continue-<version>.tgz
 ```
 
 Layout:
-- `lib/recovery.js` — pure recovery state machine, failure classifier, backoff computation (host-agnostic).
-- `lib/index.js` — DSH host entry exporting `Config` (Schemastery), `apply`, `inject`, `name`; wires official events and local JSON status/config route.
-- `lib/client.js` — browser half wrapped with `window.__ModuleLoader__.load`, `inject = ["slots"]`.
-- `tests/recovery.test.mjs` — offline test suite.
+
+- `lib/recovery.js` — pure failure classifier, backoff computation, and `AutoContinueController` (Node built-ins only).
+- `lib/index.js` — Host entry: `Config` Schemastery schema (all fields `.volatile()`), official event wiring, `configEditor` persistence, authenticated HTTP route.
+- `lib/client.js` — browser module (`window.__ModuleLoader__.load`), localized `settings.section` and `plugins.bundle.config` registrations.
+- `locale/` — plugin display `meta.title` / `meta.description` / `meta.detail` in English and Chinese.
+- `docs/` — single-image detail documents and preview illustration.
+- `tests/` — offline deterministic tests with virtual clock (no network, no live model calls).
 
 ## License
 
-MIT
+[MIT](LICENSE) © buyaofangqi

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Model auto continue",
+    "description": "Keeps model tasks running after failures official retry declines or exhausts: in-turn retries for timeouts, 5xx with long Retry-After, Cloudflare 403 HTML blocks, socket cuts and adapter reload races, plus safe post-turn continuation. Find it under Settings -> Auto continue or on its Plugins page; changes apply immediately. Never retries manual stops, real 401 keys, quota exhaustion or context overflow, and cannot revive an offline gateway or fix network routing. Sends only model requests through your existing provider and makes no external analytics calls; turning it off stops all automatic recovery.",
+    "detail": "docs/DETAIL.md"
+  }
+}
