@@ -101,10 +101,11 @@ test("client.js uses only official Theme tokens and only requires react", () => 
     "--dsw-alias-state-idle-primary",
     "--dsw-alias-state-success-primary",
     "--dsw-alias-state-warn-primary",
-    "--dsw-specific-sidebar-fill"
+    "--dsw-specific-sidebar-fill", "--dsw-alias-button-primary-fill", "--dsw-alias-button-primary-hover", "--dsw-alias-label-primary-foreground"
   ]);
   const code = fs.readFileSync(path.join(ROOT, "lib/client.js"), "utf8");
   for (const m of code.matchAll(/var\((--[a-zA-Z0-9-]+)/g)) {
+    if (m[1].startsWith("--dac-")) continue; // local CSS custom properties owned by this plugin
     assert.ok(officialTokens.has(m[1]), `theme token ${m[1]} must be an official Theme token`);
   }
   const reqs = [...code.matchAll(/require\(["']([^"']+)["']\)/g)].map((m) => m[1]);

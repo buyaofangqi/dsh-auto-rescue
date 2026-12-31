@@ -1,6 +1,6 @@
 {
   "name": "dsh-auto-continue",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "DeepSeek Harness bundle that recovers interrupted model tasks when official llm-retry declines or exhausts: in-turn backoff for timeouts, 5xx, Retry-After, Cloudflare 403 HTML, socket cuts and adapter reloads, plus safe post-turn continuation.",
   "type": "module",
   "license": "MIT",
@@ -65,7 +65,8 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-plugin-manager"
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
   },

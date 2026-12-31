@@ -3,6 +3,27 @@
 All notable changes to `dsh-auto-continue` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-31
+
+### Added (new UI, presets and ergonomics)
+
+- **Redesigned settings dashboard (`settings.section`) and bundle config view (`plugins.bundle.config`)**:
+  - **Hero overview card**: pulsing live/paused status dot with a dedicated badge (connection/save errors no longer reuse the run-status badge), one-click master toggle, and a live **three-layer pipeline diagram** showing official-handled count → in-turn retries and recoveries → followups sent and currently pending.
+  - **Three one-click strategy presets**: `balanced` (均衡守护), `conservative` (保守安静 — in-turn recovery only, post-turn continuations off), and `persistent` (持久攻坚 — higher in-turn budget and longer Retry-After tolerance). `detectPreset(settings)` automatically reports `custom` when fields are individually tuned, and applying a preset **never overwrites `messageText`** or enables `retryUnknownErrors` / `followupOnOtherErrors` / `includeSubagents`.
+  - **Two clean tabs** instead of one long settings form:
+    - `守护策略` (Policy): three role-grouped cards for Layer 2 in-turn retry, Layer 3 post-turn continuation, and rate-limit/backoff pacing, plus a collapsible `Advanced` disclosure for subagent guarding, unknown-error switches and `messageText`, and a persistent safety red-line notice.
+    - `运行实况` (Monitor): 4 KPI stat cards (in-turn retries, recoveries, followups sent, permanent skips), a **Recent active sessions** card (short session ID, localized last action, local timestamp, pending badge — never raw failure message bodies), and a **filterable event stream** (`All / In-turn / Followup / Skip` chip filters).
+  - **Ambient composer dock pill (`conversation.composer.dock`)**: an optional lightweight pill rendered below the message composer showing live guard status (active/paused) and pending continuation count, with a one-click pause/resume toggle that updates immediately via optimistic local state.
+- **`POST /api/dsh-auto-continue/status` accepts `{"preset": "balanced" | "conservative" | "persistent"}`** (combinable with explicit field overrides, validated and merged atomically through `configEditor`).
+- **Richer status telemetry**: `getStatus()` now exposes `preset`, `pendingByKind` (`error` vs `max-tokens` pending timers), `activeSessions` (last 30 minutes of recovery activity, sorted by recency, capped by retention), and `stats.inTurnCancelled`.
+- **Surgical timer cancellation**: turning off `autoFollowup`, `autoContinueMaxTokens`, or `enabled` immediately cancels only the matching pending continuation timers rather than leaving stale timers running until fire time.
+
+### Fixed (additional core review findings)
+
+- **Preset application isolated from text and advanced risk toggles**: `applyPreset` uses an explicit allowlist (`PRESET_KEYS`) of strategy fields, preventing preset changes from clobbering user prompt customization.
+- **Structural UI rendering cleanup**: refactored deeply nested element construction into flat panel variables (`heroCard`, `tabBar`, `policyPanel`, `monitorPanel`) and verified DOM tree closure via `node --check` and UI structure tests (all `details` disclosures keep content outside `summary`).
+- **Expanded offline test suite to 37 tests**: added preset round-trip/merge tests, `POST preset` HTTP integration tests, kind-specific timer cancellation tests, telemetry assertions, EN/ZH dictionary key & placeholder parity tests, and CSS token checks.
+
 ## [2.0.1] - 2026-12-31
 
 ### Improved (settings UX from independent review)

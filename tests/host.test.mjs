@@ -190,3 +190,37 @@ test("turning enabled=false via POST cancels pending followups and disables retr
   assert.equal(off.pendingFollowups, 0, "POST disable immediately clears pending followup timers");
   h.dispose();
 });
+
+test("POST preset applies explicit strategy fields while preserving messageText and non-included fields, and updates activeSessions", async () => {
+  const h = createHarness({ userOverride: { messageText: "继续干活" } });
+  const route = h.getRoute();
+
+  const bad = await route(postReq({ preset: "not-a-preset" }));
+  assert.equal(bad.status, 400);
+
+  const res = await route(postReq({ preset: "conservative" }));
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.preset, "conservative");
+  assert.equal(body.settings.autoFollowup, false, "conservative disables post-turn continuation");
+  assert.equal(body.settings.maxInTurnRetries, 4);
+  assert.equal(body.settings.messageText, "继续干活", "custom messageText preserved across preset apply");
+
+  // Switch back to balanced with sibling override
+  const res2 = await route(postReq({ preset: "balanced", maxInTurnRetries: 10 }));
+  const body2 = await res2.json();
+  assert.equal(body2.settings.maxInTurnRetries, 10);
+  assert.equal(body2.preset, "custom", "sibling override makes preset resolve to custom");
+
+  // Cancel specific kind when its switch is disabled via POST
+  const session = { id: "kind-sess", append() {} };
+  const sessionHandler = h.handlers.get("session/event")[0];
+  sessionHandler(session, { type: "turn/end", data: { turn: 1, reason: { kind: "max-tokens" } } });
+  const before = await (await route(new Request("http://localhost/api/dsh-auto-continue/status"))).json();
+  assert.equal(before.pendingByKind["max-tokens"], 1);
+
+  const afterDisable = await (await route(postReq({ autoContinueMaxTokens: false }))).json();
+  assert.equal(afterDisable.pendingByKind["max-tokens"], 0, "turning off autoContinueMaxTokens immediately clears its timers");
+  assert.equal(afterDisable.pendingByKind.error, 0);
+  h.dispose();
+});

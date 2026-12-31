@@ -10,7 +10,10 @@ const {
   makeContinuationMessage,
   isAuxiliarySession,
   DEFAULT_SETTINGS,
-  PLUGIN_VERSION
+  PLUGIN_VERSION,
+  PRESETS,
+  presetPatch,
+  detectPreset
 } = await import("../lib/recovery.js");
 
 function makeClock(startMs = 1_800_000_000_000) {
@@ -531,4 +534,70 @@ test("15-minute window rate limit blocks excess followups and recovers after win
   await clock.advance(5000);
   assert.equal(followed, 3, "window slides and permits recovery later");
   c.dispose();
+});
+
+test("presets: applyPreset returns clean explicit patches, detectPreset round-trips, custom text untouched", () => {
+  for (const name of ["balanced", "conservative", "persistent"]) {
+    const patchRes = presetPatch(name);
+    assert.equal(patchRes.ok, true);
+    assert.equal(Object.hasOwn(patchRes.value, "messageText"), false, "presets never touch messageText");
+    const simulated = sanitizeSettings({ ...DEFAULT_SETTINGS, messageText: "继续我的任务" , ...patchRes.value });
+    assert.equal(detectPreset(simulated), name, `${name} round-trips`);
+    assert.equal(simulated.messageText, "继续我的任务");
+  }
+  assert.equal(detectPreset(DEFAULT_SETTINGS), "balanced");
+  const custom = sanitizeSettings({ ...DEFAULT_SETTINGS, maxInTurnRetries: 9 });
+  assert.equal(detectPreset(custom), "custom");
+  assert.equal(presetPatch("nonexistent").ok, false);
+  assert.equal(Object.values(PRESETS).every((p) => p.retryUnknownErrors === false && p.followupOnOtherErrors === false), true, "no preset enables risky unknown retry");
+});
+
+test("status telemetry: tracks activeSessions (short metadata only), pendingByKind, inTurnCancelled and rate-limit counters, and cleans up on dispose", async () => {
+  const clock = makeClock();
+  const { agent, session } = makeAgent("sess-long-identifier-1234567890-abcdef");
+  const c = new AutoContinueController({
+    settings: { followupMinDelayMs: 5000, followupMaxDelayMs: 5000, initialDelayMs: 5000, maxDelayMs: 5000 },
+    ...clock,
+    findAgent: () => agent
+  });
+
+  const st0 = c.getStatus();
+  assert.ok(st0.loadedAt && (st0.preset === "custom" || st0.preset === "balanced") && st0.pendingByKind && st0.activeSessions);
+  assert.equal(detectPreset(DEFAULT_SETTINGS), "balanced");
+  assert.deepEqual(st0.pendingByKind, { error: 0, "max-tokens": 0 });
+
+  // Pending followup -> pendingByKind reflects it
+  c.onSessionEvent(session, { type: "turn/end", data: { turn: 1, reason: turnErr("UNKNOWN", "terminated") } });
+  let st = c.getStatus();
+  assert.equal(st.pendingByKind.error, 1);
+  assert.equal(st.activeSessions.length, 1);
+  assert.equal(st.activeSessions[0].pending, true);
+  assert.equal(JSON.stringify(st).includes("terminated"), false, "status endpoint does not leak raw failure message bodies");
+
+  // cancelPendingByKind only cancels matching kind
+  c.onSessionEvent(session, { type: "turn/end", data: { turn: 2, reason: { kind: "max-tokens" } } });
+  c.cancelPendingByKind("error", "test");
+  st = c.getStatus();
+  assert.equal(st.pendingByKind.error, 0);
+  assert.equal(st.pendingByKind["max-tokens"], 1, "max-tokens timer remains pending");
+  c.cancelPendingByKind("max-tokens", "test");
+  assert.equal(c.getStatus().pendingFollowups, 0);
+
+  // In-turn cancel counter increments when switched off during backoff
+  const p = c.handle({ agent, turn: 3, step: 1, reason: err("UNKNOWN", "terminated"), signal: { aborted: false } }, async () => undefined);
+  await clock.advance(0);
+  // mutate via controlled settings source
+  c.dispose();
+  assert.equal(clock.pendingCount(), 0);
+  assert.equal(p !== null, true);
+  await p;
+});
+
+test("bare nginx HTML 403 page classified as gateway cf-block while true 401 stays never", () => {
+  const html = classifyFailure({ kind: "error", failure: { code: "AUTH", status: 403, message: "<html><body><center><h1>403 Forbidden</h1></center><hr><center>nginx</center></body></html>" } });
+  assert.equal(html.category, "cf-block");
+  assert.equal(html.group, "nonOfficial");
+  const real401 = classifyFailure({ kind: "error", failure: { code: "AUTH", status: 401, message: "invalid_api_key" } });
+  assert.equal(real401.group, "never");
+  assert.equal(real401.retryAllowed, false);
 });

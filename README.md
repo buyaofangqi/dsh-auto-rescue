@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-2.1.0-blue)
 
 A resilience bundle for **DeepSeek Harness (DSH)** that keeps model tasks moving after transient upstream failures — without modifying any official or third-party files, and **without duplicating `@deepseek-ai/dsh-llm-retry`**.
 
@@ -20,24 +21,27 @@ It acts strictly in the gaps official `llm-retry` leaves behind:
 ## Installation
 
 > **Supply-chain warning — read before installing by package name**
-> The unscoped npm package `dsh-auto-continue` on `registry.npmjs.org` is **already owned by an unrelated third party**. Do **not** run `dsh plugin add dsh-auto-continue` from npm unless its repository matches this project (it does not). Install from this repository's **GitHub Releases** instead.
+> The unscoped npm package `dsh-auto-continue` on `registry.npmjs.org` is **already owned by an unrelated third party**. Also on dsh.so, the bare artifact slug `dsh-auto-continue` belongs to a different author's project. Do **not** run `dsh plugin add dsh-auto-continue` from npm. Install from this repository (`buyaofangqi/dsh-auto-continue`)'s **GitHub Releases** instead.
 
 ### Option A — Plugins UI (Desktop / Web GUI)
 
 1. Open **Settings → Plugins → Add plugin**.
-2. Paste a pinned spec:
-   - Git tag: `github:buyaofangqi/dsh-auto-continue#v2.0.1`
-   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.1/dsh-auto-continue-2.0.1.tgz`
-3. Confirm and enable the bundle.
+2. Paste a pinned spec (release `.tgz` URL recommended):
+   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz`
+   - Git tag: `github:buyaofangqi/dsh-auto-continue#v2.1.0`
+3. Confirm and enable the bundle. Upgrading from v2.0.x keeps your existing profile settings.
 
 ### Option B — Official CLI
 
 ```bash
-# Desktop profile (use web for a web profile)
-dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.0.1
+# Standard default profile install (dsh plugin add ...)
+dsh plugin add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz
 
-# Or from a release tarball URL
-dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.1/dsh-auto-continue-2.0.1.tgz
+# Desktop profile explicitly (use web for a web profile)
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz
+
+# Or from a Git tag
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.1.0
 ```
 
 `dsh.bundle.patch` in `package.json` registers the row automatically into `dsh.profile.bundles`.
@@ -110,12 +114,22 @@ And if you experience **repeated failed turns in a row**, check how many failed 
 
 ---
 
-## Settings UI
+## Settings UI (redesigned in v2.1.0)
 
-Two official surfaces, backed by the same live config persisted via `configEditor` into your profile patch (`cordis.patch.yml`), and **all fields are volatile** (edits apply without restarting the plugin):
+Three surfaces backed by the same live config persisted via `configEditor` into your profile patch (`cordis.patch.yml`), with **all 18 fields volatile** (changes apply immediately without restarting):
 
-1. **Settings → Auto continue (`模型自动继续`)** — main panel with toggles, retry budgets, collapsible backoff/advanced settings, custom continuation text, live recovery statistics, and localized recent recovery events (UI available in English and Chinese).
-2. **Settings → Plugins → `dsh-auto-continue`** — bundle page configuration view (`plugins.bundle.config`).
+1. **Settings → Model auto continue (`模型自动继续`)** — full dashboard in English or Chinese (follows DSH locale), built with official theme tokens only:
+   - **Hero overview card**: pulsing live/paused dot badge, large master on/off button, and a live **three-layer pipeline diagram** (official handled → in-turn retries & recoveries → followups sent & pending).
+   - **Three one-click presets**:
+     - **Balanced (`balanced`, default)**: in-turn retry on (budget 8), post-turn error followup on, max-tokens auto-write on, 4 followups/15min, backoff 5s→60s.
+     - **Conservative (`conservative`)**: in-turn retry on (budget 4, backoff 8s→90s, 180s Retry-After cap), **post-turn error followup OFF and max-tokens auto-write OFF**, 2 followups/15min. Best if you never want the plugin to start new turns.
+     - **Persistent (`persistent`)**: in-turn budget 16, backoff 4s→90s, 180s Retry-After cap, 8 followups/15min, post-turn followups on.
+     - Presets apply only strategy fields (`PRESET_KEYS`): they **never overwrite your `messageText`** and never turn on `retryUnknownErrors`, `followupOnOtherErrors`, or `includeSubagents`. Editing any preset field marks the preset badge as **Custom** (`detectPreset`).
+   - **Tab 1 · Policy (`守护策略`)**: three role-grouped cards for Layer 2 in-turn retry, Layer 3 post-turn continuation, and pacing/backoff, plus a collapsible **Advanced** disclosure (subagent guard, unknown-error opt-ins, `messageText` editor with draft/commit semantics) and a persistent safety red-line footer.
+   - **Tab 2 · Monitor (`运行实况`)**: 4 KPI stat cards, a **Recent active sessions** card (short ID, localized action, local time, pending badge — never raw error bodies), and a **filterable event stream** (`All / In-turn / Followup / Skip`).
+   - **Clear error semantics**: load failures suggest reloading; save failures explicitly state *your edit was not written and previous settings remain active*.
+2. **Composer dock pause pill (`conversation.composer.dock`)** — lightweight pill below the chat input showing guard state and pending count, with one-click pause/resume (optimistic UI, immediate cancellation of pending followups when pausing).
+3. **Settings → Plugins → `dsh-auto-continue`** — bundle detail configuration view (`plugins.bundle.config`) with icon and official localized card description.
 
 ### Configuration reference
 
@@ -133,7 +147,7 @@ All 18 fields are editable in `Config` and via the custom panel:
 | `includeSubagents` | `false` | boolean | Also guard subagent and side sessions (`header.origin` `subagent`/`side` or `delegationDepth > 0`). Off by default. |
 | `retryUnknownErrors` | `false` | boolean | Advanced: in-turn retry for `unknown` group errors (never group stays excluded). |
 | `followupOnOtherErrors` | `false` | boolean | Advanced: post-turn continuation for `unknown` group turn errors (never group stays excluded). |
-| `maxFollowupsPerWindow` | `4` | int `0–30` | Max automatic continuations per session in a rolling 15-minute window. |
+| `maxFollowupsPerWindow` | `4` | int `0–30` | Max automatic continuations per session in a rolling 15-minute window (`0` blocks all post-turn continuations, in-turn retries unaffected). |
 | `initialDelayMs` | `5000` | int `500–60000` | Initial exponential backoff for in-turn retries (ms). |
 | `maxDelayMs` | `60000` | int `1000–300000` | Per-retry backoff cap and post-turn escalation cap (ms). Raised to `initialDelayMs` if lower. |
 | `jitterRatio` | `0.4` | number `0–1` | Symmetric jitter ratio for exponential backoff. |
@@ -165,7 +179,7 @@ Requires Node.js ≥ 22.19.
 
 ```bash
 npm ci
-npm test            # node:test suites: recovery state machine, host/HTTP/configEditor, marketplace & scanner compliance
+npm test            # 37 node:test suites: recovery state machine, presets, host/HTTP/configEditor, UI dictionaries & marketplace scanner
 npm run check       # node --check on all lib files + tests
 npm pack            # produces dsh-auto-continue-<version>.tgz
 ```
@@ -174,7 +188,7 @@ Layout:
 
 - `lib/recovery.js` — pure failure classifier, backoff computation, and `AutoContinueController` (Node built-ins only).
 - `lib/index.js` — Host entry: `Config` Schemastery schema (all fields `.volatile()`), official event wiring, `configEditor` persistence, authenticated HTTP route.
-- `lib/client.js` — browser module (`window.__ModuleLoader__.load`), localized `settings.section` and `plugins.bundle.config` registrations.
+- `lib/client.js` — browser module (`window.__ModuleLoader__.load`), localized `settings.section`, `plugins.bundle.config` and `conversation.composer.dock` registrations.
 - `locale/` — plugin display `meta.title` / `meta.description` / `meta.detail` in English and Chinese.
 - `docs/` — single-image detail documents and preview illustration.
 - `tests/` — offline deterministic tests with virtual clock (no network, no live model calls).
