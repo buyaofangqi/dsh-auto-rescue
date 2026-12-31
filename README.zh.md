@@ -1,10 +1,10 @@
 # dsh-auto-rescue（模型自动救援）
 
-简体中文 | [English](README.md)
+简体中文（当前） | [中英双语完整版](README.md) | [更新日志](CHANGELOG.md)
 
 [![CI](https://github.com/buyaofangqi/dsh-auto-rescue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-rescue/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![Version](https://img.shields.io/badge/version-2.2.0-blue)
 
 一个为 **DeepSeek Harness（DSH）** 打造的**断流自动恢复与任务守护插件**。
 
@@ -14,7 +14,7 @@
 - **不改源码、不偷数据**：零官方/第三方文件修改，零外部网络请求，零磁盘写入。
 - **看得懂、好上手**：新版双标签面板、三档一键预设、三层管线实时统计，还能在输入框下方挂一个一键暂停/恢复的小胶囊。
 
-![模型自动继续三层恢复流程](docs/preview.svg)
+![模型自动救援三层恢复流程](docs/preview.svg)
 
 ---
 
@@ -201,9 +201,9 @@
 1. 打开 **设置 → 插件 → 添加插件（Add plugin）**。
 2. 粘贴以下**固定版本**的安装规格（推荐用 Release `.tgz` 压缩包地址，下载快且不依赖 git 协议）：
    - Release 打包文件（推荐）：
-     `https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz`
+     `https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.2.0/dsh-auto-rescue-2.2.0.tgz`
    - Git 标签：
-     `github:buyaofangqi/dsh-auto-rescue#v2.1.0`
+     `github:buyaofangqi/dsh-auto-rescue#v2.2.0`
 3. 确认安装并确保 Bundle 开关为启用状态。
 
 > **已安装旧版本想升级**：直接在“添加插件”里输入上面的 `v2.2.0` Release 地址覆盖安装即可（DSH 会更新 profile 依赖并热重载），配置不会丢。如果你装的是改名前的旧版 `dsh-auto-continue`（v2.1.0 及更早），请先卸载旧的 `dsh-auto-continue`，再安装新的 `dsh-auto-rescue`。若界面未立即刷新出新版面板，在 **设置 → 插件** 里把 `dsh-auto-rescue` 关闭再打开一次，或重启一次 DeepSeek Harness。
@@ -212,13 +212,13 @@
 
 ```bash
 # 标准默认 profile 安装（dsh plugin add ... 格式）
-dsh plugin add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz
+dsh plugin add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.2.0/dsh-auto-rescue-2.2.0.tgz
 
 # 或显式指定 Desktop profile（Web 部署请把 desktop 改成 web）
-dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.2.0/dsh-auto-rescue-2.2.0.tgz
 
 # 或用 GitHub 标签
-dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-rescue#v2.1.0
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-rescue#v2.2.0
 ```
 
 包内声明了 `dsh.bundle.patch`，官方安装器会自动把它注册进 profile 的 `dsh.profile.bundles`。

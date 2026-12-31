@@ -1,1 +1,1 @@
-![Model auto continue three-tier recovery pipeline](preview.svg)
+![Model auto rescue three-tier recovery pipeline](preview.svg)
