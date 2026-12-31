@@ -179,7 +179,7 @@ Requires Node.js ≥ 22.19.
 
 ```bash
 npm ci
-npm test            # 37 node:test suites: recovery state machine, presets, host/HTTP/configEditor, UI dictionaries & marketplace scanner
+npm test            # 38 node:test tests: recovery state machine, presets, host/HTTP/configEditor, UI dictionaries & marketplace scanner
 npm run check       # node --check on all lib files + tests
 npm pack            # produces dsh-auto-rescue-<version>.tgz
 ```

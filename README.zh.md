@@ -267,7 +267,7 @@ dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-rescue#v2.1.0
 - **零数据外传**：所有统计、错误分类、退避计算全部在本地内存完成，不向作者或任何第三方服务器发送任何遥测、报错文本或会话内容。
 - **内存有界**：最近事件最多保留 50 条；近期会话元数据按时间窗口自动淘汰；会话结束时自动清理该会话所有退避计时器与计数器。
 - **Dsh.so 安全扫描自检**：测试套件内离线复刻了 dsh.so 提交页的完整静态安全扫描规则，确保每次发布都达到 **`Critical = 0`、`Warning = 0`（verdict = pass）**。
-- **离线自动化测试**：37 项基于 `node:test` 的测试覆盖官方 `agent/request-finish` 瀑布契约（`undefined` 即放弃）、`llm/retry` 事件字段格式、原子准入竞态、收件箱插队取消、`Retry-After` 正向抖动、三档预设与 `detectPreset` 往返一致性、中英文文案键与占位符完全对等、官方主题 Token 白名单等。
+- **离线自动化测试**：38 项基于 `node:test` 的测试覆盖官方 `agent/request-finish` 瀑布契约（`undefined` 即放弃）、`llm/retry` 事件字段格式、原子准入竞态、收件箱插队取消、`Retry-After` 正向抖动、三档预设与 `detectPreset` 往返一致性、中英文文案键与占位符完全对等、官方主题 Token 白名单等。
 
 ---
 
@@ -279,7 +279,7 @@ dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-rescue#v2.1.0
 
 ```bash
 npm ci
-npm test            # 37 项离线 node:test 测试（不联网、不需要真实模型 API）
+npm test            # 38 项离线 node:test 测试（不联网、不需要真实模型 API）
 npm run check       # 全部 lib 文件语法检查 + 全部测试
 npm pack            # 打包出 dsh-auto-rescue-<version>.tgz
 ```
