@@ -3,6 +3,15 @@
 All notable changes to `dsh-auto-continue` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-31
+
+### Improved (settings UX from independent review)
+
+- Separated load/connectivity errors from save/validation errors: save failures now explicitly state that **the edit was not written and previous settings remain active**, and no longer suggest restarting/reinstalling the plugin. Non-JSON POST error bodies are handled gracefully instead of leaking a raw JSON parse error.
+- Status badge now reflects only run/pause/loading state; connection or save errors display in their own `role="alert"` banner.
+- Draft inputs track a `dirty` flag set only by user edits, so background polling updates never get overwritten by an untouched stale draft on blur, and a blur without edits never POSTs back old values.
+- Added `aria-label` to all `role="switch"` toggles, `aria-live="polite"` status text with a brief localized "Saved and applied" confirmation, local-timezone event timestamps, and accurate empty-event wording.
+
 ## [2.0.0] - 2026-12-31
 
 ### Fixed (critical)

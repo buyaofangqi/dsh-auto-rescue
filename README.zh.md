@@ -22,18 +22,18 @@
 
 1. 打开 **设置 → 插件 → 添加插件（Add plugin）**。
 2. 填入固定版本的安装规格（二选一）：
-   - Git 标签：`github:buyaofangqi/dsh-auto-continue#v2.0.0`
-   - Release 打包文件：`https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.0/dsh-auto-continue-2.0.0.tgz`
+   - Git 标签：`github:buyaofangqi/dsh-auto-continue#v2.0.1`
+   - Release 打包文件：`https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.1/dsh-auto-continue-2.0.1.tgz`
 3. 确认安装并启用 Bundle。
 
 ### 方式 B：官方 CLI
 
 ```bash
 # Desktop profile（Web 部署请把 desktop 改成 web）
-dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.0.0
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.0.1
 
 # 或使用 Release 的 tgz 地址
-dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.0/dsh-auto-continue-2.0.0.tgz
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.1/dsh-auto-continue-2.0.1.tgz
 ```
 
 包内声明了标准的 `dsh.bundle.patch`，官方安装器会自动把 `dsh-auto-continue` 加入 `dsh.profile.bundles`。

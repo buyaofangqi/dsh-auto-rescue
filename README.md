@@ -26,18 +26,18 @@ It acts strictly in the gaps official `llm-retry` leaves behind:
 
 1. Open **Settings → Plugins → Add plugin**.
 2. Paste a pinned spec:
-   - Git tag: `github:buyaofangqi/dsh-auto-continue#v2.0.0`
-   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.0/dsh-auto-continue-2.0.0.tgz`
+   - Git tag: `github:buyaofangqi/dsh-auto-continue#v2.0.1`
+   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.1/dsh-auto-continue-2.0.1.tgz`
 3. Confirm and enable the bundle.
 
 ### Option B — Official CLI
 
 ```bash
 # Desktop profile (use web for a web profile)
-dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.0.0
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.0.1
 
 # Or from a release tarball URL
-dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.0/dsh-auto-continue-2.0.0.tgz
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.0.1/dsh-auto-continue-2.0.1.tgz
 ```
 
 `dsh.bundle.patch` in `package.json` registers the row automatically into `dsh.profile.bundles`.
