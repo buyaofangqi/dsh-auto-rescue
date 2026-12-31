@@ -1,0 +1,5 @@
+# Bundle patch layer: 挂载独立宿主行；默认配置由 lib/index.js 导出的 Config schema 提供。
+# 不在此处写 config，避免用户首次在界面保存设置时整段配置被复制为手动覆盖项。
+- insert:
+    - id: dsh-auto-continue
+      name: dsh-auto-continue
