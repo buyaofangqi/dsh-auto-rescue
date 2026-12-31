@@ -179,6 +179,14 @@ Layout:
 - `docs/` — single-image detail documents and preview illustration.
 - `tests/` — offline deterministic tests with virtual clock (no network, no live model calls).
 
+
+## dsh.so marketplace
+
+- Market site: <https://www.dsh.so/zh/> · Official submission portal: <https://dsh.so/zh/submit> · Browse/search listings: <https://www.dsh.so/zh/artifacts/?q=dsh-auto-continue>
+- This repository carries the `dsh-plugin` GitHub topic for automated topic indexing, and its releases were submitted through the official `POST /api/submit` inspector (server-side re-fetch, schema, `dsh.bundle` and security checks all returned `ok: true` on release `v2.0.1`).
+- Per dsh.so policy, new entries first enter the backend review queue and are indexed into the public registry / CDN indexes (`https://cdn.dsh.so/plugins-index.zh.json` and `plugins-index.en.json`) after maintainer merge or scheduled topic indexing. Initial compatibility is `Declared` (`unverified`) until independently tested on specific DSH versions.
+- Once listed, you can find it in the **dsh.so** website search and in the local **dsh-market-next** panel inside DSH (use the market panel's "Update data / Revalidate index" action to refresh its local index cache immediately).
+
 ## License
 
 [MIT](LICENSE) © buyaofangqi

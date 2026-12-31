@@ -209,6 +209,14 @@ npm pack            # 生成可分发的 dsh-auto-continue-<version>.tgz
 - `docs/` —— 单图详情文档 `DETAIL.md` / `DETAIL.zh.md` 与无文字预览图 `preview.svg`。
 - `tests/` —— 离线自动化测试，含 `dsh.so` 静态安全扫描规则的本地复刻自检。
 
+
+## dsh.so 插件市场上架说明
+
+- 市场官网：<https://www.dsh.so/zh/> · 官方提交入口：<https://dsh.so/zh/submit> · 公开列表搜索：<https://www.dsh.so/zh/artifacts/?q=dsh-auto-continue>
+- 本仓库已添加 `dsh-plugin` GitHub topic 以支持话题自动索引，并通过官方 `POST /api/submit` 检查器正式提交了 Release（服务端无缓存重拉源码、schema、`dsh.bundle` 与安全扫描复检全部返回 `ok: true`）。
+- 按 dsh.so 官方规则，新条目会先进入后台审核队列，经维护者合入市场（或话题爬虫周期收录）后再进入公开索引（`https://cdn.dsh.so/plugins-index.zh.json`、`plugins-index.en.json`）。初始兼容性标记为 `Declared`（未验证），由官方独立实测后才升级验证等级。
+- 被收录进索引后，可在 dsh.so 网页搜索，也可在 DSH 内本机已安装的 **dsh-market-next** 市场面板中搜索到（点市场面板里的「更新数据 / 重新校验索引」即可立即刷新本地索引缓存，无需等 24 小时缓存过期）。
+
 ## 许可证
 
 [MIT](LICENSE) © buyaofangqi
