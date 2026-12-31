@@ -1,8 +1,8 @@
-# dsh-auto-continue（模型自动继续）
+# dsh-auto-rescue（模型自动救援）
 
 简体中文 | [English](README.md)
 
-[![CI](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml)
+[![CI](https://github.com/buyaofangqi/dsh-auto-rescue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-rescue/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-2.1.0-blue)
 
@@ -131,7 +131,7 @@
 
 ---
 
-## 四、界面与交互（v2.1.0 全新设计）
+## 四、界面与交互（双标签控制台 + 悬浮胶囊）
 
 采用“**一屏看懂状态，两个标签管到底**”的卡片式设计，全部颜色严格取自 DSH 官方主题 Token（深色/浅色主题、莱茵主题等都自动适配），完整支持简体中文与 English（跟随 DSH 语言设置自动切换）。
 
@@ -141,7 +141,7 @@
 | --- | --- | --- |
 | **① 设置主面板**（推荐） | **设置 → 模型自动继续**（左侧导航） | 完整的总览卡片、预设切换、分组策略、退避调参、运行实况监控与事件日志 |
 | **② 输入框下方快捷胶囊**（v2.1.0 新增） | 会话输入框下方工具栏（`conversation.composer.dock`） | 跑任务时**一键临时暂停 / 恢复自动继续**，小字实时显示当前是否开启、多少条待发续跑 |
-| **③ 插件详情页配置区** | **设置 → 插件 → `dsh-auto-continue`** | 查看官方卡片描述、图标，并直接展开完整设置面板 |
+| **③ 插件详情页配置区** | **设置 → 插件 → `dsh-auto-rescue`** | 查看官方卡片描述、图标，并直接展开完整设置面板 |
 
 ### 2. 顶部 Hero 总览卡（一眼看清“它在不在干活”）
 
@@ -193,40 +193,39 @@
 
 ## 五、安装指南（强烈建议从 GitHub 正式 Release 安装）
 
-> ### ⚠️ 供应链安全警告（必读）
-> npm 官方仓库（`registry.npmjs.org`）上的无作用域包 **`dsh-auto-continue` 已经被一个完全无关的第三方注册占用了**。而且 dsh.so 插件市场仓库名 slug `dsh-auto-continue` 也对应另一个作者（`@HsiangNianian`）的同名项目。
-> **千万不要运行 `dsh plugin add dsh-auto-continue`（不带作者前缀和版本号的 npm 安装方式）**，那会安装到别人的代码。请只从本仓库 `buyaofangqi/dsh-auto-continue` 的 **GitHub Releases** 安装。
+> ### 安装渠道说明
+> 本项目（GitHub 仓库 `buyaofangqi/dsh-auto-rescue`）通过 **GitHub Releases** 发布正式安装包（`dsh-auto-rescue-<version>.tgz`）和固定版本标签，请认准本仓库发布的 Release 地址安装，避免装到其他作者的同名或近似名项目。
 
 ### 方式 A：在 DeepSeek Harness 图形界面安装（最推荐）
 
 1. 打开 **设置 → 插件 → 添加插件（Add plugin）**。
 2. 粘贴以下**固定版本**的安装规格（推荐用 Release `.tgz` 压缩包地址，下载快且不依赖 git 协议）：
    - Release 打包文件（推荐）：
-     `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz`
+     `https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz`
    - Git 标签：
-     `github:buyaofangqi/dsh-auto-continue#v2.1.0`
+     `github:buyaofangqi/dsh-auto-rescue#v2.1.0`
 3. 确认安装并确保 Bundle 开关为启用状态。
 
-> **已安装旧版本想升级**：直接在“添加插件”里输入上面的 `v2.1.0` Release 地址覆盖安装即可（DSH 会更新 profile 依赖并热重载），配置不会丢。若界面未立即刷新出新版双标签面板，在 **设置 → 插件** 里把 `dsh-auto-continue` 关闭再打开一次，或重启一次 DeepSeek Harness。
+> **已安装旧版本想升级**：直接在“添加插件”里输入上面的 `v2.2.0` Release 地址覆盖安装即可（DSH 会更新 profile 依赖并热重载），配置不会丢。如果你装的是改名前的旧版 `dsh-auto-continue`（v2.1.0 及更早），请先卸载旧的 `dsh-auto-continue`，再安装新的 `dsh-auto-rescue`。若界面未立即刷新出新版面板，在 **设置 → 插件** 里把 `dsh-auto-rescue` 关闭再打开一次，或重启一次 DeepSeek Harness。
 
 ### 方式 B：使用官方 CLI
 
 ```bash
 # 标准默认 profile 安装（dsh plugin add ... 格式）
-dsh plugin add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz
+dsh plugin add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz
 
 # 或显式指定 Desktop profile（Web 部署请把 desktop 改成 web）
-dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz
 
 # 或用 GitHub 标签
-dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.1.0
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-rescue#v2.1.0
 ```
 
 包内声明了 `dsh.bundle.patch`，官方安装器会自动把它注册进 profile 的 `dsh.profile.bundles`。
 
 > **开发者提示（`link:` 模式 vs Release 正式安装）**：本地开发时可以用 `link:本地目录` 方便改代码即时生效，但那样本机跑的是你工作区的文件而不是发布包。普通使用建议像上面一样安装 Release `.tgz` 包，这样 `cordis.patch.yml` 里的来源就是正式的包版本，与 GitHub Release 文件逐字节一致。升级新版本时再把安装源切到新的 `.tgz` 地址即可。
 
-卸载命令：`dsh plugin --profile desktop remove dsh-auto-continue`（或在插件管理界面点击移除）。
+卸载命令：`dsh plugin --profile desktop remove dsh-auto-rescue`（或在插件管理界面点击移除）。
 
 ---
 
@@ -255,7 +254,7 @@ dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.1.0
 
 ### HTTP 状态接口说明（供二次开发或调试参考）
 
-插件在宿主鉴权通道上暴露 `/api/dsh-auto-continue/status`：
+插件在宿主鉴权通道上暴露 `/api/dsh-auto-rescue/status`：
 - 只接受 `GET`（读取状态）和 `POST`（修改设置，JSON 请求体 ≤ 16 KiB，Content-Type 必须为 `application/json`）。
 - `POST` 支持直接传单个字段补丁（如 `{"autoContinueMaxTokens": false}`）或 `{"preset": "balanced"}`，两者同时传时会以预设为基础再叠加显式字段。
 - 未认证的匿名外部请求会被宿主统一返回 `401`；参数类型错误返回 `400`，方法不对返回 `405`，超大请求体返回 `413`。
@@ -282,7 +281,7 @@ dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.1.0
 npm ci
 npm test            # 37 项离线 node:test 测试（不联网、不需要真实模型 API）
 npm run check       # 全部 lib 文件语法检查 + 全部测试
-npm pack            # 打包出 dsh-auto-continue-<version>.tgz
+npm pack            # 打包出 dsh-auto-rescue-<version>.tgz
 ```
 
 目录结构：
@@ -296,13 +295,13 @@ npm pack            # 打包出 dsh-auto-continue-<version>.tgz
 
 ---
 
-## 九、dsh.so 插件市场说明
+## 九、插件市场收录说明
 
-- 官方提交入口：<https://dsh.so/zh/submit> · 公开搜索：<https://www.dsh.so/zh/artifacts/?q=dsh-auto-continue>
-- 本仓库已配置 `dsh.bundle.patch`、MIT 许可证、`dsh-plugin` GitHub topic、中英文 `README`、图标和中英文 `locale` 文件，满足 `dsh.so` 的全部格式与 schema 硬性要求。
-- 已多次通过官方接口 `POST https://dsh.so/api/submit` 提交，服务端实时复检格式、安全扫描、schema 与 `dsh.bundle` 均返回 HTTP 200 `{"ok": true}`（数据写入 Neon 审核库）。
-- **为什么市场里暂时搜不到？** 按 dsh.so 官方规则，新提交先进入维护者后台审核队列，合入后才会出现在公开索引（`https://cdn.dsh.so/plugins-index.zh.json`）与网页搜索中，初始兼容性标记为 `Declared`。同时因为 `dsh-auto-continue` 这个仓库名已被 `@HsiangNianian` 的同名项目占用详情页 `dsh-auto-continue`，本项目被收录后详情页 slug 预计会带数字后缀（例如 `/zh/artifact/dsh-auto-continue-2/`）或由维护者指定。
-- 收录后如果在本地 `dsh-market-next` 市场面板里还没看到，点面板上的 **「更新数据 / 重新校验索引」** 按钮即可强制刷新本地缓存。
+- 官方提交入口：<https://dsh.so/zh/submit> · 公开搜索：<https://www.dsh.so/zh/artifacts/?q=dsh-auto-rescue>
+- 本仓库已配置 `dsh.bundle.patch`、MIT 许可证、`dsh-plugin` GitHub topic、中英文 `README`、图标和中英文 `locale` 文件，满足 `dsh.so` 的格式与 schema 硬性要求。
+- 包名与市场详情页 slug 均为独立名称 **`dsh-auto-rescue`**（在 npm、GitHub、dsh.so 三处均无同名占用），预期详情页地址为 <https://www.dsh.so/zh/artifact/dsh-auto-rescue/>。
+- 新提交需经 dsh.so 维护者后台审核合并后才会出现在公开索引（`https://cdn.dsh.so/plugins-index.zh.json`）与网页搜索中，初始兼容性标记为 `Declared`。
+- 收录后如果在本地市场面板里还没看到，点面板上的 **「更新数据 / 重新校验索引」** 按钮即可强制刷新本地缓存。
 
 ## 许可证
 

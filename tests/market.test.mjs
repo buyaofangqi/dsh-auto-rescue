@@ -48,8 +48,8 @@ test("package manifest meets DSH bundle and dsh.so marketplace schema requiremen
   assert.ok(/mit license|permission is hereby granted, free of charge/i.test(licenseText), "MIT license text recognizable");
 
   const cordisPatch = fs.readFileSync(patchPath, "utf8");
-  assert.match(cordisPatch, /id:\s*dsh-auto-continue/);
-  assert.match(cordisPatch, /name:\s*dsh-auto-continue/);
+  assert.match(cordisPatch, /id:\s*dsh-auto-rescue/);
+  assert.match(cordisPatch, /name:\s*dsh-auto-rescue/);
 });
 
 test("locale meta and detail documents follow DSH display checklist", () => {
@@ -116,8 +116,8 @@ test("client.js uses only official Theme tokens and only requires react", () => 
 test("README warns about unrelated npm package and uses pinned GitHub release install specs", () => {
   for (const file of ["README.md", "README.zh.md"]) {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
-    assert.ok(!/dsh\s+plugin\s+(?:--profile\s+\S+\s+)?add\s+dsh-auto-continue(?:\s|@)/.test(text), `${file} must not suggest bare npm dsh-auto-continue install`);
-    assert.ok(text.includes("github:buyaofangqi/dsh-auto-continue#v"), `${file} documents pinned GitHub tag install`);
+    assert.ok(!/dsh\s+plugin\s+(?:--profile\s+\S+\s+)?add\s+dsh-auto-rescue(?:\s|@)/.test(text), `${file} must not suggest bare npm dsh-auto-rescue install`);
+    assert.ok(text.includes("github:buyaofangqi/dsh-auto-rescue#v"), `${file} documents pinned GitHub tag install`);
     assert.ok(/安装|Install/.test(text));
   }
 });

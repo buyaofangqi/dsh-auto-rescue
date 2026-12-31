@@ -1,8 +1,8 @@
-# dsh-auto-continue
+# dsh-auto-rescue（Model Auto Rescue）
 
 [简体中文](README.zh.md) | English
 
-[![CI](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-continue/actions/workflows/ci.yml)
+[![CI](https://github.com/buyaofangqi/dsh-auto-rescue/actions/workflows/ci.yml/badge.svg)](https://github.com/buyaofangqi/dsh-auto-rescue/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-2.1.0-blue)
 
@@ -20,28 +20,28 @@ It acts strictly in the gaps official `llm-retry` leaves behind:
 
 ## Installation
 
-> **Supply-chain warning — read before installing by package name**
-> The unscoped npm package `dsh-auto-continue` on `registry.npmjs.org` is **already owned by an unrelated third party**. Also on dsh.so, the bare artifact slug `dsh-auto-continue` belongs to a different author's project. Do **not** run `dsh plugin add dsh-auto-continue` from npm. Install from this repository (`buyaofangqi/dsh-auto-continue`)'s **GitHub Releases** instead.
+> **Install from this project's GitHub Releases**
+> This plugin is distributed from `buyaofangqi/dsh-auto-rescue` via **GitHub Releases** (`dsh-auto-rescue-<version>.tgz` or a pinned Git tag). Do not confuse it with unrelated third-party projects on npm or the market that use a similar name.
 
 ### Option A — Plugins UI (Desktop / Web GUI)
 
 1. Open **Settings → Plugins → Add plugin**.
 2. Paste a pinned spec (release `.tgz` URL recommended):
-   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz`
-   - Git tag: `github:buyaofangqi/dsh-auto-continue#v2.1.0`
-3. Confirm and enable the bundle. Upgrading from v2.0.x keeps your existing profile settings.
+   - Release tarball: `https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz`
+   - Git tag: `github:buyaofangqi/dsh-auto-rescue#v2.1.0`
+3. Confirm and enable the bundle. Upgrading from an earlier release keeps your existing profile settings. (Renamed from `dsh-auto-continue` in v2.2.0; if you previously installed the old name, remove `dsh-auto-continue` first and then install `dsh-auto-rescue`.)
 
 ### Option B — Official CLI
 
 ```bash
 # Standard default profile install (dsh plugin add ...)
-dsh plugin add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz
+dsh plugin add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz
 
 # Desktop profile explicitly (use web for a web profile)
-dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-continue/releases/download/v2.1.0/dsh-auto-continue-2.1.0.tgz
+dsh plugin --profile desktop add https://github.com/buyaofangqi/dsh-auto-rescue/releases/download/v2.1.0/dsh-auto-rescue-2.1.0.tgz
 
 # Or from a Git tag
-dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.1.0
+dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-rescue#v2.1.0
 ```
 
 `dsh.bundle.patch` in `package.json` registers the row automatically into `dsh.profile.bundles`.
@@ -50,10 +50,10 @@ dsh plugin --profile desktop add github:buyaofangqi/dsh-auto-continue#v2.1.0
 
 DSH composes bundle patches and client module manifests during profile recomposition. After installing:
 
-- Open **Settings → Plugins**, toggle `dsh-auto-continue` **off and on** (`publishAndReload`), then reopen Settings; **or**
+- Open **Settings → Plugins**, toggle `dsh-auto-rescue` **off and on** (`publishAndReload`), then reopen Settings; **or**
 - Restart DeepSeek Harness once for the cleanest load of both host and client halves.
 
-To uninstall: `dsh plugin --profile desktop remove dsh-auto-continue` or remove it on the Plugins page.
+To uninstall: `dsh plugin --profile desktop remove dsh-auto-rescue` or remove it on the Plugins page.
 
 ---
 
@@ -114,7 +114,7 @@ And if you experience **repeated failed turns in a row**, check how many failed 
 
 ---
 
-## Settings UI (redesigned in v2.1.0)
+## Settings UI (v2.2.0)
 
 Three surfaces backed by the same live config persisted via `configEditor` into your profile patch (`cordis.patch.yml`), with **all 18 fields volatile** (changes apply immediately without restarting):
 
@@ -129,7 +129,7 @@ Three surfaces backed by the same live config persisted via `configEditor` into 
    - **Tab 2 · Monitor (`运行实况`)**: 4 KPI stat cards, a **Recent active sessions** card (short ID, localized action, local time, pending badge — never raw error bodies), and a **filterable event stream** (`All / In-turn / Followup / Skip`).
    - **Clear error semantics**: load failures suggest reloading; save failures explicitly state *your edit was not written and previous settings remain active*.
 2. **Composer dock pause pill (`conversation.composer.dock`)** — lightweight pill below the chat input showing guard state and pending count, with one-click pause/resume (optimistic UI, immediate cancellation of pending followups when pausing).
-3. **Settings → Plugins → `dsh-auto-continue`** — bundle detail configuration view (`plugins.bundle.config`) with icon and official localized card description.
+3. **Settings → Plugins → `dsh-auto-rescue`** — bundle detail configuration view (`plugins.bundle.config`) with icon and official localized card description.
 
 ### Configuration reference
 
@@ -162,7 +162,7 @@ All 18 fields are editable in `Config` and via the custom panel:
 
 - **Zero filesystem writes**, no install scripts, no `child_process`, no `eval`, no remote code loading.
 - No telemetry or analytics endpoints. It sends model requests **only through your existing provider configuration** by triggering official DSH retry/followup APIs.
-- Settings and status are served on `/api/dsh-auto-continue/status` through the host's authenticated `connection.fetch` route (bare unauthenticated requests are rejected by the host), protected by host origin checks, input validation and a 16 KiB body limit.
+- Settings and status are served on `/api/dsh-auto-rescue/status` through the host's authenticated `connection.fetch` route (bare unauthenticated requests are rejected by the host), protected by host origin checks, input validation and a 16 KiB body limit.
 - In-memory counters and event history are process-local and bounded (last 50 events).
 
 ---
@@ -181,7 +181,7 @@ Requires Node.js ≥ 22.19.
 npm ci
 npm test            # 37 node:test suites: recovery state machine, presets, host/HTTP/configEditor, UI dictionaries & marketplace scanner
 npm run check       # node --check on all lib files + tests
-npm pack            # produces dsh-auto-continue-<version>.tgz
+npm pack            # produces dsh-auto-rescue-<version>.tgz
 ```
 
 Layout:
@@ -196,7 +196,7 @@ Layout:
 
 ## dsh.so marketplace
 
-- Market site: <https://www.dsh.so/zh/> · Official submission portal: <https://dsh.so/zh/submit> · Browse/search listings: <https://www.dsh.so/zh/artifacts/?q=dsh-auto-continue>
+- Market site: <https://www.dsh.so/zh/> · Official submission portal: <https://dsh.so/zh/submit> · Browse/search listings: <https://www.dsh.so/zh/artifacts/?q=dsh-auto-rescue>
 - This repository carries the `dsh-plugin` GitHub topic for automated topic indexing, and its releases were submitted through the official `POST /api/submit` inspector (server-side re-fetch, schema, `dsh.bundle` and security checks all returned `ok: true` on release `v2.0.1`).
 - Per dsh.so policy, new entries first enter the backend review queue and are indexed into the public registry / CDN indexes (`https://cdn.dsh.so/plugins-index.zh.json` and `plugins-index.en.json`) after maintainer merge or scheduled topic indexing. Initial compatibility is `Declared` (`unverified`) until independently tested on specific DSH versions.
 - Once listed, you can find it in the **dsh.so** website search and in the local **dsh-market-next** panel inside DSH (use the market panel's "Update data / Revalidate index" action to refresh its local index cache immediately).

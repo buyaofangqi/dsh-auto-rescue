@@ -13,7 +13,7 @@ function createHarness({ withEditor = true, userOverride = { autoContinueMaxToke
     refs[k] = volatileRefs ? { value: v, get() { return this.value; } } : v;
   }
 
-  const rawEntry = { options: { id: "dsh-auto-continue", name: "dsh-auto-continue", config: { ...userOverride } }, fiber: {} };
+  const rawEntry = { options: { id: "dsh-auto-rescue", name: "dsh-auto-rescue", config: { ...userOverride } }, fiber: {} };
   let savedRaw = { ...userOverride };
   const editorEdits = [];
 
@@ -99,14 +99,14 @@ function createHarness({ withEditor = true, userOverride = { autoContinueMaxToke
 }
 
 const postReq = (body, headers = { "content-type": "application/json" }) =>
-  new Request("http://localhost/api/dsh-auto-continue/status", {
+  new Request("http://localhost/api/dsh-auto-rescue/status", {
     method: "POST",
     headers,
     body: typeof body === "string" ? body : JSON.stringify(body)
   });
 
 test("Host Config schema matches DEFAULT_SETTINGS keys and defaults", () => {
-  assert.equal(name, "dsh-auto-continue");
+  assert.equal(name, "dsh-auto-rescue");
   assert.ok(inject.includes("agents"));
   const parsed = Config({});
   for (const key of Object.keys(DEFAULT_SETTINGS)) {
@@ -120,7 +120,7 @@ test("GET status works and reflects volatile ref updates without plugin restart"
   const h = createHarness({ volatileRefs: true });
   const route = h.getRoute();
   assert.equal(typeof route, "function");
-  const r = await route(new Request("http://localhost/api/dsh-auto-continue/status"));
+  const r = await route(new Request("http://localhost/api/dsh-auto-rescue/status"));
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("cache-control"), "no-store");
   const body = await r.json();
@@ -128,7 +128,7 @@ test("GET status works and reflects volatile ref updates without plugin restart"
   assert.equal(body.settings.autoContinueMaxTokens, false, "user's autoContinueMaxTokens=false preserved");
 
   h.refs.maxInTurnRetries.value = 12; // simulate Loader volatile commit
-  const body2 = await (await route(new Request("http://localhost/api/dsh-auto-continue/status"))).json();
+  const body2 = await (await route(new Request("http://localhost/api/dsh-auto-rescue/status"))).json();
   assert.equal(body2.settings.maxInTurnRetries, 12);
   h.dispose();
 });
@@ -163,7 +163,7 @@ test("POST validation rejects malformed input with exact HTTP status codes", asy
   assert.equal((await route(postReq({ enabled: false }, { "content-type": "text/plain" }))).status, 415);
   assert.equal((await route(postReq("x".repeat(17000)))).status, 413);
 
-  const putRes = await route(new Request("http://localhost/api/dsh-auto-continue/status", { method: "PUT" }));
+  const putRes = await route(new Request("http://localhost/api/dsh-auto-rescue/status", { method: "PUT" }));
   assert.equal(putRes.status, 405);
   assert.equal(putRes.headers.get("allow"), "GET, POST");
   h.dispose();
@@ -216,7 +216,7 @@ test("POST preset applies explicit strategy fields while preserving messageText 
   const session = { id: "kind-sess", append() {} };
   const sessionHandler = h.handlers.get("session/event")[0];
   sessionHandler(session, { type: "turn/end", data: { turn: 1, reason: { kind: "max-tokens" } } });
-  const before = await (await route(new Request("http://localhost/api/dsh-auto-continue/status"))).json();
+  const before = await (await route(new Request("http://localhost/api/dsh-auto-rescue/status"))).json();
   assert.equal(before.pendingByKind["max-tokens"], 1);
 
   const afterDisable = await (await route(postReq({ autoContinueMaxTokens: false }))).json();

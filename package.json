@@ -1,6 +1,6 @@
 {
-  "name": "dsh-auto-continue",
-  "version": "2.1.0",
+  "name": "dsh-auto-rescue",
+  "version": "2.2.0",
   "description": "DeepSeek Harness bundle that recovers interrupted model tasks when official llm-retry declines or exhausts: in-turn backoff for timeouts, 5xx, Retry-After, Cloudflare 403 HTML, socket cuts and adapter reloads, plus safe post-turn continuation.",
   "type": "module",
   "license": "MIT",
@@ -8,13 +8,13 @@
     "name": "buyaofangqi",
     "url": "https://github.com/buyaofangqi"
   },
-  "homepage": "https://github.com/buyaofangqi/dsh-auto-continue#readme",
+  "homepage": "https://github.com/buyaofangqi/dsh-auto-rescue#readme",
   "bugs": {
-    "url": "https://github.com/buyaofangqi/dsh-auto-continue/issues"
+    "url": "https://github.com/buyaofangqi/dsh-auto-rescue/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/buyaofangqi/dsh-auto-continue.git"
+    "url": "git+https://github.com/buyaofangqi/dsh-auto-rescue.git"
   },
   "main": "./lib/index.js",
   "icon": "./icon.svg",
@@ -44,7 +44,8 @@
     "retry",
     "resilience",
     "timeout",
-    "cloudflare"
+    "cloudflare",
+    "auto-rescue"
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",

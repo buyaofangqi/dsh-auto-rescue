@@ -1,6 +1,10 @@
 # Changelog
 
-All notable changes to `dsh-auto-continue` are documented here.
+All notable changes to `dsh-auto-rescue` are documented here. (Named `dsh-auto-continue` prior to v2.2.0.)
+
+## [2.2.0] - 2026-12-31
+
+- **Breaking rename**: package name, GitHub repository, bundle entry id, settings slot, locale namespace (`dshAutoRescue`), and API route (`/api/dsh-auto-rescue/status`) renamed to `dsh-auto-rescue` to avoid collision with unrelated third-party packages. Remove the legacy `dsh-auto-continue` plugin before installing `dsh-auto-rescue`.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [2.1.0] - 2026-12-31
@@ -14,7 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
     - `守护策略` (Policy): three role-grouped cards for Layer 2 in-turn retry, Layer 3 post-turn continuation, and rate-limit/backoff pacing, plus a collapsible `Advanced` disclosure for subagent guarding, unknown-error switches and `messageText`, and a persistent safety red-line notice.
     - `运行实况` (Monitor): 4 KPI stat cards (in-turn retries, recoveries, followups sent, permanent skips), a **Recent active sessions** card (short session ID, localized last action, local timestamp, pending badge — never raw failure message bodies), and a **filterable event stream** (`All / In-turn / Followup / Skip` chip filters).
   - **Ambient composer dock pill (`conversation.composer.dock`)**: an optional lightweight pill rendered below the message composer showing live guard status (active/paused) and pending continuation count, with a one-click pause/resume toggle that updates immediately via optimistic local state.
-- **`POST /api/dsh-auto-continue/status` accepts `{"preset": "balanced" | "conservative" | "persistent"}`** (combinable with explicit field overrides, validated and merged atomically through `configEditor`).
+- **`POST /api/dsh-auto-rescue/status` accepts `{"preset": "balanced" | "conservative" | "persistent"}`** (combinable with explicit field overrides, validated and merged atomically through `configEditor`).
 - **Richer status telemetry**: `getStatus()` now exposes `preset`, `pendingByKind` (`error` vs `max-tokens` pending timers), `activeSessions` (last 30 minutes of recovery activity, sorted by recency, capped by retention), and `stats.inTurnCancelled`.
 - **Surgical timer cancellation**: turning off `autoFollowup`, `autoContinueMaxTokens`, or `enabled` immediately cancels only the matching pending continuation timers rather than leaving stale timers running until fire time.
 
@@ -64,7 +68,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ### Improved (host integration, UI and packaging)
 
 - **Safer config persistence.** `persistSettings` validates patches strictly (`400` on wrong types/unknown keys/overlong strings, `413` on bodies over 16 KiB, `415` on non-JSON content types, `405` with `Allow` header), picks entries from `configEditor.entries()` so `ConfigEditor.synchronize()` reference checks always pass, resolves `configEditor` dynamically, and writes inside `editor.edit` with an atomic per-key merge (preserving unrelated user config fields).
-- **Removed runtime status file writes.** The plugin no longer writes `~/.dsh/dsh-auto-continue/runtime-status.json`, needs no filesystem permissions, and leaves no stale PID/version beacon behind.
+- **Removed runtime status file writes.** The plugin no longer writes `~/.dsh/dsh-auto-rescue/runtime-status.json`, needs no filesystem permissions, and leaves no stale PID/version beacon behind.
 - **Internationalized settings UI and manifest metadata.**
   - Added `locale/en.json` and `locale/zh.json` with plain-text `meta.title`, `meta.description`, `meta.detail`, exported via `./locale/*.json`.
   - Added single-image detail guides `docs/DETAIL.md` and `docs/DETAIL.zh.md` plus a self-contained 640×360 text-free `docs/preview.svg`.
@@ -74,9 +78,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
   - Polling pauses while the page is hidden and aborts in-flight requests on unmount.
   - Added missing controls for `includeSubagents`, `retryUnknownErrors`, `followupOnOtherErrors`, backoff timings and `jitterRatio`.
 - **Icon.** Replaced the 64×64 blue tile with an original 36×36 transparent-background glyph following `artwork.md` (no embedded background tile, no scripts/styles/text).
-- **Supply-chain safety in docs.** Removed instructions suggesting installation from the bare npm package name `dsh-auto-continue`, which is **already owned by an unrelated third party on npm**. All documented installs pin GitHub Releases (`github:buyaofangqi/dsh-auto-continue#v2.0.0` or the release `.tgz` URL).
+- **Supply-chain safety in docs.** Removed instructions suggesting installation from the bare npm package name `dsh-auto-rescue`, which is **already owned by an unrelated third party on npm**. All documented installs pin GitHub Releases (`github:buyaofangqi/dsh-auto-rescue#v2.0.0` or the release `.tgz` URL).
 - **Engineering and CI.** Replaced script-only tests with `node:test` suites covering recovery contracts, host `Config`/HTTP/configEditor integration, manifest/display rules, theme-token usage, and an offline port of `dsh.so`'s static scanner rules. Added GitHub Actions CI (Node 22.19 and 24) and tag-triggered Release packaging.
 
 ## [1.1.0] - 2026-12-30
 
-Initial local-only version (baseline imported into Git history as `chore: import local dsh-auto-continue v1.1.0 baseline`).
+Initial local-only version (baseline imported into Git history as `chore: import local dsh-auto-rescue v1.1.0 baseline`).

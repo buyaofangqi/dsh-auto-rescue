@@ -234,7 +234,7 @@ test("OFFICIAL WATERFALL CONTRACT: next() returning undefined (official decline)
   await clock.flush();
   assert.equal(clock.pendingCount(), 1, "one cancellable sleep scheduled");
   assert.equal(appended[0]?.type, "llm/retry");
-  assert.ok(appended[0].data.policyKey.includes("dsh-auto-continue"));
+  assert.ok(appended[0].data.policyKey.includes("dsh-auto-rescue"));
 
   const [res] = await Promise.all([p, clock.advance(20000)]);
   assert.deepEqual(res, { kind: "retry" }, "must return { kind: 'retry' } when official declines with undefined");
